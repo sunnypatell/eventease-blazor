@@ -1,0 +1,46 @@
+@page "/"
+@using EventEase.Models
+@using EventEase.Services
+@using EventEase.Components
+@inject EventService EventService
+@inject SessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>EventEase - Home</PageTitle>
+
+<div class="page-header">
+    <h1>EventEase</h1>
+    <p class="subtitle">Discover and register for upcoming events</p>
+    @if (Session.IsLoggedIn)
+    {
+        <p class="welcome-msg">Welcome back, @Session.CurrentUserName!</p>
+    }
+</div>
+
+<div class="events-grid">
+    @foreach (var eventItem in events)
+    {
+        <EventCard Event="@eventItem"
+                   OnRegister="HandleRegister"
+                   OnViewDetails="HandleViewDetails" />
+    }
+</div>
+
+@code {
+    private List<EventModel> events = new();
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetAllEvents();
+    }
+
+    private void HandleRegister(int eventId)
+    {
+        Navigation.NavigateTo($"/register/{eventId}");
+    }
+
+    private void HandleViewDetails(int eventId)
+    {
+        Navigation.NavigateTo($"/attendance/{eventId}");
+    }
+}
